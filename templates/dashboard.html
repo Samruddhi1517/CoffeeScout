@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | User Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        .feature-card {
+            transition: all 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #b45309;
+        }
+
+        .feature-icon {
+            transition: transform 0.25s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.12);
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen bg-gray-950 text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-2xl font-bold text-amber-400">
+                ☕ CoffeeScout
+            </a>
+
+            
+
+            <form method="POST"
+      action="{{ url_for('auth.logout') }}"
+      class="flex items-center gap-4">
+
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('admin.dashboard') }}"
+       class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+        Admin Dashboard
+    </a>
+    {% endif %}
+
+    <button type="submit"
+            class="bg-red-700 hover:bg-red-800 px-5 py-2 rounded-lg font-semibold transition">
+        Logout
+    </button>
+
+</form>
+
+        </div>
+
+    </nav>
+
+
+    <main class="max-w-7xl mx-auto px-6 py-10">
+        
+<!-- Welcome Hero Section -->
+<section class="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-900 to-amber-950/40 border border-gray-800 rounded-2xl p-7 md:p-10 mb-10">
+
+    <div class="absolute -right-10 -top-10 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl"></div>
+
+    <div class="relative z-10 max-w-2xl">
+
+        <span class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded-full">
+            ☕ Your Coffee Journey Starts Here
+        </span>
+
+        <h1 class="text-3xl md:text-5xl font-bold mt-6 leading-tight">
+            Welcome back,
+            <span class="text-amber-400">{{ current_user.name }}!</span>
+        </h1>
+
+        <p class="text-gray-300 text-base md:text-lg mt-4 leading-relaxed">
+            Your next favourite coffee spot is waiting.
+            Explore local cafés, discover hidden gems and find the perfect place
+            to relax, work or enjoy a cup of coffee.
+        </p>
+
+        
+
+    </div>
+
+    <div class="absolute right-8 bottom-5 hidden md:block text-8xl opacity-20">
+        ☕
+    </div>
+
+</section>
+
+
+<!-- Features Section Heading -->
+<section class="mb-7">
+
+    <div class="flex items-center gap-3 mb-2">
+        <div class="w-1 h-8 bg-amber-500 rounded-full"></div>
+
+        <h2 class="text-2xl md:text-3xl font-bold">
+            Explore CoffeeScout
+        </h2>
+    </div>
+
+    <p class="text-gray-400 ml-4">
+        Discover cafés, personalize your experience and enjoy smarter recommendations.
+    </p>
+
+</section>
+
+
+        <!-- Feature Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+
+            <!-- Explore Coffee Shops -->
+            <div class="feature-card bg-gray-900 p-6 rounded-2xl border border-gray-800 shadow-lg">
+
+                <div class="feature-icon text-4xl mb-5">
+                    ☕
+                </div>
+
+                <h3 class="text-xl font-bold">
+                    Explore Coffee Shops
+                </h3>
+
+                <p class="text-gray-400 mt-3 leading-relaxed">
+                    Discover coffee shops, search by location, apply smart filters and share your reviews.
+                </p>
+
+                <a href="{{ url_for('auth.user_shops') }}"
+                   class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg font-semibold transition">
+                    Explore Shops →
+                </a>
+
+            </div>
+
+
+            <!-- My Favourites -->
+            <div class="feature-card bg-gray-900 p-6 rounded-2xl border border-gray-800 shadow-lg">
+
+                <div class="feature-icon text-4xl mb-5">
+                    ❤️
+                </div>
+
+                <h3 class="text-xl font-bold">
+                    My Favourite Shops
+                </h3>
+
+                <p class="text-gray-400 mt-3 leading-relaxed">
+                    Save your favourite coffee shops and easily access them whenever you want.
+                </p>
+
+                <a href="{{ url_for('auth.user_favourites') }}"
+                   class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg font-semibold transition">
+                    View Favourites →
+                </a>
+
+            </div>
+
+
+            <!-- My Preferences -->
+            <div class="feature-card bg-gray-900 p-6 rounded-2xl border border-gray-800 shadow-lg">
+
+                <div class="feature-icon text-4xl mb-5">
+                    ⚙️
+                </div>
+
+                <h3 class="text-xl font-bold">
+                    My Preferences
+                </h3>
+
+                <p class="text-gray-400 mt-3 leading-relaxed">
+                    Set your preferred budget, noise level, Wi-Fi, charging and seating requirements.
+                </p>
+
+                <a href="{{ url_for('auth.user_preferences') }}"
+                   class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg font-semibold transition">
+                    Set Preferences →
+                </a>
+
+            </div>
+
+
+            <!-- Personalized Recommendations -->
+            <div class="feature-card bg-gray-900 p-6 rounded-2xl border border-gray-800 shadow-lg">
+
+                <div class="feature-icon text-4xl mb-5">
+                    ⭐
+                </div>
+
+                <h3 class="text-xl font-bold">
+                    Personalized Recommendations
+                </h3>
+
+                <p class="text-gray-400 mt-3 leading-relaxed">
+                    Discover coffee shops recommended according to your saved preferences.
+                </p>
+
+                <a href="{{ url_for('auth.user_recommendations') }}"
+                   class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg font-semibold transition">
+                    View Recommendations →
+                </a>
+
+            </div>
+
+
+            <!-- My Submissions -->
+            <div class="feature-card bg-gray-900 p-6 rounded-2xl border border-gray-800 shadow-lg">
+
+                <div class="feature-icon text-4xl mb-5">
+                    📋
+                </div>
+
+                <h3 class="text-xl font-bold">
+                    My Submissions
+                </h3>
+
+                <p class="text-gray-400 mt-3 leading-relaxed">
+                    Submit new coffee shops and track their approval status.
+                </p>
+
+                <a href="{{ url_for('auth.my_submissions') }}"
+                   class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg font-semibold transition">
+                    View My Submissions →
+                </a>
+
+            </div>
+
+
+            <!-- AI Chatbot -->
+            <div class="feature-card bg-gray-900 p-6 rounded-2xl border border-gray-800 shadow-lg">
+
+                <div class="feature-icon text-4xl mb-5">
+                    🤖
+                </div>
+
+                <h3 class="text-xl font-bold">
+                    CoffeeScout AI Assistant
+                </h3>
+
+                <p class="text-gray-400 mt-3 leading-relaxed">
+                    Chat with Gemini AI and get coffee shop suggestions using real CoffeeScout shop information.
+                </p>
+
+                <a href="{{ url_for('chatbot.chatbot_page') }}"
+                   class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg font-semibold transition">
+                    Open AI Chatbot →
+                </a>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-500 text-sm mt-14 border-t border-gray-800 pt-6">
+
+            <p>
+                ☕ CoffeeScout — Find Your Perfect Coffee Spot.
+            </p>
+
+            <p class="mt-2 text-xs">
+                Discover • Personalize • Enjoy
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

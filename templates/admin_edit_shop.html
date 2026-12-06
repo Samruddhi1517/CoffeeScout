@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | Edit Coffee Shop</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #111827;
+            color: white;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 12px 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #d97706;
+            box-shadow: 0 0 0 2px rgba(217,119,6,0.2);
+        }
+
+        .form-input option {
+            background: #111827;
+            color: white;
+        }
+
+        .form-section {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 18px;
+            padding: 24px;
+        }
+
+        .facility-card {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 14px;
+            transition: 0.2s;
+        }
+
+        .facility-card:hover {
+            border-color: #d97706;
+            background: #292524;
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="text-2xl font-extrabold text-amber-400">
+                ☕ CoffeeScout Admin
+            </a>
+
+            <a href="{{ url_for('admin.shops') }}"
+               class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-5 py-2 rounded-lg text-sm transition">
+                ← Manage Shops
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main class="max-w-5xl mx-auto px-5 py-10">
+
+        <!-- Page Heading -->
+        <div class="mb-8">
+
+            <p class="text-amber-500 uppercase tracking-widest text-sm font-semibold mb-2">
+                Coffee Shop Management
+            </p>
+
+            <h1 class="text-3xl md:text-4xl font-bold">
+                Edit Coffee Shop
+            </h1>
+
+            <p class="text-gray-400 mt-3">
+                Update shop information, images, location and available facilities.
+            </p>
+
+        </div>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="mb-5 p-4 rounded-xl border
+                    {% if category == 'success' %}
+                        bg-green-900/30 text-green-300 border-green-800
+                    {% else %}
+                        bg-red-900/30 text-red-300 border-red-800
+                    {% endif %}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- Edit Form -->
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="space-y-7">
+
+
+            <!-- Basic Information -->
+            <section class="form-section">
+
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-amber-400">
+                        🏪 Basic Information
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-1">
+                        Update the shop's general details.
+                    </p>
+                </div>
+
+
+                <div class="space-y-5">
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">
+                            Shop Name *
+                        </label>
+
+                        <input type="text"
+                               name="shop_name"
+                               required
+                               value="{{ shop.shop_name or '' }}"
+                               class="form-input"
+                               placeholder="Enter coffee shop name">
+                    </div>
+
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">
+                            Description
+                        </label>
+
+                        <textarea name="description"
+                                  rows="4"
+                                  class="form-input resize-y"
+                                  placeholder="Describe the coffee shop...">{{ shop.description or '' }}</textarea>
+                    </div>
+
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">
+                            Address
+                        </label>
+
+                        <textarea name="address"
+                                  rows="3"
+                                  class="form-input resize-y"
+                                  placeholder="Enter complete address">{{ shop.address or '' }}</textarea>
+                    </div>
+
+
+                    <div class="grid md:grid-cols-2 gap-5">
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">
+                                City
+                            </label>
+
+                            <input type="text"
+                                   name="city"
+                                   value="{{ shop.city or '' }}"
+                                   class="form-input"
+                                   placeholder="Enter city">
+                        </div>
+
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">
+                                Price Range
+                            </label>
+
+                            <select name="price_range" class="form-input">
+
+                                <option value="">Select price range</option>
+
+                                {% for value in ['Budget', 'Moderate', 'Premium'] %}
+
+                                    <option value="{{ value }}"
+                                        {% if shop.price_range == value %}selected{% endif %}>
+                                        {{ value }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                    </div>
+
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">
+                            Noise Level
+                        </label>
+
+                        <select name="noise_level" class="form-input">
+
+                            <option value="">Select noise level</option>
+
+                            {% for value in ['Quiet', 'Moderate', 'Loud'] %}
+
+                                <option value="{{ value }}"
+                                    {% if shop.noise_level == value %}selected{% endif %}>
+                                    {{ value }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Location -->
+            <section class="form-section">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold text-amber-400">
+                        📍 Location Coordinates
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-1">
+                        These coordinates are used to display the shop on the map.
+                    </p>
+
+                </div>
+
+
+                <div class="grid md:grid-cols-2 gap-5">
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">
+                            Latitude
+                        </label>
+
+                        <input type="number"
+                               step="any"
+                               name="latitude"
+                               value="{{ shop.latitude if shop.latitude is not none else '' }}"
+                               class="form-input"
+                               placeholder="Example: 18.520516">
+                    </div>
+
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-2">
+                            Longitude
+                        </label>
+
+                        <input type="number"
+                               step="any"
+                               name="longitude"
+                               value="{{ shop.longitude if shop.longitude is not none else '' }}"
+                               class="form-input"
+                               placeholder="Example: 73.840570">
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Shop Image -->
+            <section class="form-section">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold text-amber-400">
+                        🖼️ Coffee Shop Image
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-1">
+                        Manage the shop's display image.
+                    </p>
+
+                </div>
+
+
+                <!-- Current Image -->
+                <div class="mb-6">
+
+                    <label class="block text-sm font-semibold text-gray-300 mb-3">
+                        Current Image
+                    </label>
+
+                    {% if shop.image %}
+
+                        <img src="{% if shop.image.startswith('http://') or shop.image.startswith('https://') %}{{ shop.image }}{% else %}{{ url_for('static', filename='uploads/shops/' ~ shop.image) }}{% endif %}"
+                             alt="{{ shop.shop_name }}"
+                             class="w-full max-w-md h-64 object-cover rounded-xl border border-gray-700">
+
+                    {% else %}
+
+                        <div class="w-full max-w-md h-48 bg-gray-800 border border-gray-700 rounded-xl flex flex-col justify-center items-center">
+
+                            <span class="text-5xl">☕</span>
+
+                            <p class="text-gray-400 mt-3 text-sm">
+                                No image uploaded yet
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Upload Image -->
+                <div class="mb-5">
+
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        Upload New Image
+                    </label>
+
+                    <input type="file"
+                           name="image_file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-input">
+
+                    <p class="text-xs text-gray-500 mt-2">
+                        Supported formats: JPG, JPEG, PNG and WEBP.
+                        Leave empty to keep the current image.
+                    </p>
+
+                </div>
+
+
+                <div>
+
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        Or Enter Image URL
+                    </label>
+
+                    <input type="url"
+                           name="image"
+                           value="{% if shop.image and (shop.image.startswith('http://') or shop.image.startswith('https://')) %}{{ shop.image }}{% endif %}"
+                           class="form-input"
+                           placeholder="https://example.com/coffee-shop.jpg">
+
+                </div>
+
+            </section>
+
+
+            <!-- Facilities -->
+            <section class="form-section">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold text-amber-400">
+                        ⚙️ Shop Facilities
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-1">
+                        Select the facilities available at this coffee shop.
+                    </p>
+
+                </div>
+
+
+                <div class="grid sm:grid-cols-2 gap-4">
+
+                    <label class="facility-card flex items-center gap-3 cursor-pointer">
+
+                        <input type="checkbox"
+                               name="wifi"
+                               {% if shop.wifi %}checked{% endif %}
+                               class="w-5 h-5 accent-amber-500">
+
+                        <span>📶 Wi-Fi Available</span>
+
+                    </label>
+
+
+                    <label class="facility-card flex items-center gap-3 cursor-pointer">
+
+                        <input type="checkbox"
+                               name="charging_outlets"
+                               {% if shop.charging_outlets %}checked{% endif %}
+                               class="w-5 h-5 accent-amber-500">
+
+                        <span>🔌 Charging Outlets</span>
+
+                    </label>
+
+
+                    <label class="facility-card flex items-center gap-3 cursor-pointer">
+
+                        <input type="checkbox"
+                               name="indoor_seating"
+                               {% if shop.indoor_seating %}checked{% endif %}
+                               class="w-5 h-5 accent-amber-500">
+
+                        <span>🏠 Indoor Seating</span>
+
+                    </label>
+
+
+                    <label class="facility-card flex items-center gap-3 cursor-pointer">
+
+                        <input type="checkbox"
+                               name="outdoor_seating"
+                               {% if shop.outdoor_seating %}checked{% endif %}
+                               class="w-5 h-5 accent-amber-500">
+
+                        <span>🌳 Outdoor Seating</span>
+
+                    </label>
+
+
+                    <label class="facility-card flex items-center gap-3 cursor-pointer">
+
+                        <input type="checkbox"
+                               name="work_friendly"
+                               {% if shop.work_friendly %}checked{% endif %}
+                               class="w-5 h-5 accent-amber-500">
+
+                        <span>💻 Work Friendly</span>
+
+                    </label>
+
+                </div>
+
+            </section>
+
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-2">
+
+                <button type="submit"
+                        class="flex-1 bg-amber-600 hover:bg-amber-700 text-white px-7 py-4 rounded-xl font-bold transition shadow-lg shadow-amber-900/20">
+                    ✓ Update Coffee Shop
+                </button>
+
+
+                <a href="{{ url_for('admin.shops') }}"
+                   class="text-center bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white px-7 py-4 rounded-xl font-semibold transition">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

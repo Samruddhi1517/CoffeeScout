@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | My Preferences</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        select {
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+        }
+
+        .preference-card {
+            transition: border-color 0.2s ease;
+        }
+
+        .preference-card:hover {
+            border-color: #92400e;
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen bg-gray-950 text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-2xl font-bold text-amber-400">
+                ☕ CoffeeScout
+            </a>
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-5 py-2 rounded-lg text-sm transition">
+                ← Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main class="max-w-3xl mx-auto px-5 py-10">
+
+        <!-- Heading -->
+        <div class="text-center mb-9">
+
+            <div class="text-5xl mb-4">
+                ☕
+            </div>
+
+            <p class="text-amber-500 text-sm font-semibold uppercase tracking-widest">
+                Personalized Experience
+            </p>
+
+            <h1 class="text-3xl md:text-4xl font-bold mt-3">
+                My Coffee Preferences
+            </h1>
+
+            <p class="text-gray-400 mt-4 leading-relaxed">
+                Tell us what you love. CoffeeScout will use your preferences
+                to find coffee shops that match your lifestyle.
+            </p>
+
+        </div>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="mb-5 p-4 rounded-xl border
+                    {% if category == 'success' %}
+                        bg-green-900/30 text-green-300 border-green-800
+                    {% else %}
+                        bg-red-900/30 text-red-300 border-red-800
+                    {% endif %}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- Preferences Form -->
+        <form method="POST"
+              action="{{ url_for('auth.user_preferences') }}"
+              class="bg-gray-900 border border-gray-800 rounded-2xl p-6 md:p-8 shadow-xl space-y-7">
+
+
+            <!-- Budget -->
+            <div class="preference-card bg-gray-950 border border-gray-800 rounded-xl p-5">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <span class="text-3xl">💰</span>
+
+                    <div>
+                        <label class="block font-bold text-lg">
+                            1. Preferred Budget
+                        </label>
+
+                        <p class="text-gray-500 text-sm mt-1">
+                            Choose your comfortable spending range.
+                        </p>
+                    </div>
+
+                </div>
+
+                <select name="preferred_budget" required
+                        class="w-full bg-gray-800 border border-gray-700 p-3 rounded-lg text-white">
+
+                    <option value="">Select your budget</option>
+
+                    <option value="Budget"
+                        {% if preferences and preferences.preferred_budget == 'Budget' %}selected{% endif %}>
+                        Budget
+                    </option>
+
+                    <option value="Moderate"
+                        {% if preferences and preferences.preferred_budget == 'Moderate' %}selected{% endif %}>
+                        Moderate
+                    </option>
+
+                    <option value="Premium"
+                        {% if preferences and preferences.preferred_budget == 'Premium' %}selected{% endif %}>
+                        Premium
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Noise -->
+            <div class="preference-card bg-gray-950 border border-gray-800 rounded-xl p-5">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <span class="text-3xl">🔊</span>
+
+                    <div>
+                        <label class="block font-bold text-lg">
+                            2. Preferred Noise Level
+                        </label>
+
+                        <p class="text-gray-500 text-sm mt-1">
+                            Select the atmosphere you enjoy.
+                        </p>
+                    </div>
+
+                </div>
+
+                <select name="preferred_noise" required
+                        class="w-full bg-gray-800 border border-gray-700 p-3 rounded-lg text-white">
+
+                    <option value="">Select noise level</option>
+
+                    <option value="Quiet"
+                        {% if preferences and preferences.preferred_noise == 'Quiet' %}selected{% endif %}>
+                        Quiet
+                    </option>
+
+                    <option value="Moderate"
+                        {% if preferences and preferences.preferred_noise == 'Moderate' %}selected{% endif %}>
+                        Moderate
+                    </option>
+
+                    <option value="Loud"
+                        {% if preferences and preferences.preferred_noise == 'Loud' %}selected{% endif %}>
+                        Loud
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Wi-Fi -->
+            <div class="preference-card bg-gray-950 border border-gray-800 rounded-xl p-5">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <span class="text-3xl">📶</span>
+
+                    <div>
+                        <label class="block font-bold text-lg">
+                            3. Wi-Fi Requirement
+                        </label>
+
+                        <p class="text-gray-500 text-sm mt-1">
+                            Do you need internet access?
+                        </p>
+                    </div>
+
+                </div>
+
+                <select name="wifi_required" required
+                        class="w-full bg-gray-800 border border-gray-700 p-3 rounded-lg text-white">
+
+                    <option value="1"
+                        {% if preferences and preferences.wifi_required == 1 %}selected{% endif %}>
+                        Yes, Wi-Fi is required
+                    </option>
+
+                    <option value="0"
+                        {% if not preferences or preferences.wifi_required == 0 %}selected{% endif %}>
+                        No, Wi-Fi is optional
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Charging -->
+            <div class="preference-card bg-gray-950 border border-gray-800 rounded-xl p-5">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <span class="text-3xl">🔌</span>
+
+                    <div>
+                        <label class="block font-bold text-lg">
+                            4. Charging Outlets
+                        </label>
+
+                        <p class="text-gray-500 text-sm mt-1">
+                            Do you need charging facilities?
+                        </p>
+                    </div>
+
+                </div>
+
+                <select name="charging_required" required
+                        class="w-full bg-gray-800 border border-gray-700 p-3 rounded-lg text-white">
+
+                    <option value="1"
+                        {% if preferences and preferences.charging_required == 1 %}selected{% endif %}>
+                        Yes, charging outlets are required
+                    </option>
+
+                    <option value="0"
+                        {% if not preferences or preferences.charging_required == 0 %}selected{% endif %}>
+                        No, charging outlets are optional
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Seating -->
+            <div class="preference-card bg-gray-950 border border-gray-800 rounded-xl p-5">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <span class="text-3xl">🪑</span>
+
+                    <div>
+                        <label class="block font-bold text-lg">
+                            5. Preferred Seating
+                        </label>
+
+                        <p class="text-gray-500 text-sm mt-1">
+                            Where would you prefer to sit?
+                        </p>
+                    </div>
+
+                </div>
+
+                <select name="preferred_seating" required
+                        class="w-full bg-gray-800 border border-gray-700 p-3 rounded-lg text-white">
+
+                    <option value="">Select seating preference</option>
+
+                    <option value="Indoor"
+                        {% if preferences and preferences.preferred_seating == 'Indoor' %}selected{% endif %}>
+                        Indoor Seating
+                    </option>
+
+                    <option value="Outdoor"
+                        {% if preferences and preferences.preferred_seating == 'Outdoor' %}selected{% endif %}>
+                        Outdoor Seating
+                    </option>
+
+                    <option value="Both"
+                        {% if preferences and preferences.preferred_seating == 'Both' %}selected{% endif %}>
+                        Both Indoor and Outdoor
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Submit -->
+            <button type="submit"
+                    class="w-full bg-amber-600 hover:bg-amber-700 text-white py-4 rounded-xl font-bold text-lg transition shadow-lg">
+
+                💾 Save My Preferences
+
+            </button>
+
+
+            <p class="text-center text-gray-500 text-xs">
+                Your preferences help CoffeeScout generate personalized recommendations.
+            </p>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

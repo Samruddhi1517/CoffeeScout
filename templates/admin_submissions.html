@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shop Submissions | CoffeeScout Admin</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gray-950 text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5 flex justify-between items-center">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="text-2xl font-bold text-amber-400">
+            ☕ CoffeeScout Admin
+        </a>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="text-sm text-gray-300 hover:text-amber-400">
+            ← Back to Admin Dashboard
+        </a>
+
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6">
+
+        <!-- Page Heading -->
+        <div class="mb-8">
+
+            <h2 class="text-3xl font-bold">
+                Shop Submissions
+            </h2>
+
+            <p class="text-gray-400 mt-2">
+                Review coffee shop suggestions submitted by users.
+            </p>
+
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="mb-5 p-4 rounded-lg border
+                    {% if category == 'success' %}
+                        bg-green-900/30 text-green-300 border-green-800
+                    {% else %}
+                        bg-red-900/30 text-red-300 border-red-800
+                    {% endif %}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Submission Statistics -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+                <p class="text-gray-400 text-sm">Total Submissions</p>
+                <h3 class="text-3xl font-bold text-amber-400 mt-2">
+                    {{ submissions|length }}
+                </h3>
+            </div>
+
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+                <p class="text-gray-400 text-sm">Pending Submissions</p>
+                <h3 class="text-3xl font-bold text-yellow-400 mt-2">
+                    {{ submissions|selectattr('status', 'equalto', 'Pending')|list|length }}
+                </h3>
+            </div>
+
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+                <p class="text-gray-400 text-sm">Approved Submissions</p>
+                <h3 class="text-3xl font-bold text-green-400 mt-2">
+                    {{ submissions|selectattr('status', 'equalto', 'Approved')|list|length }}
+                </h3>
+            </div>
+
+        </div>
+
+        <!-- Submission Cards -->
+        {% if submissions %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                {% for submission in submissions %}
+
+                    <div class="bg-gray-900 border border-gray-800 rounded-xl shadow-lg p-6 hover:border-amber-600 transition">
+
+                        <!-- Shop Name and Status -->
+                        <div class="flex justify-between items-start gap-3">
+
+                            <h3 class="text-xl font-bold text-white">
+                                {{ submission.shop_name }}
+                            </h3>
+
+                            {% if submission.status == 'Pending' %}
+
+                                <span class="bg-yellow-900/40 text-yellow-300 border border-yellow-800 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
+                                    Pending
+                                </span>
+
+                            {% elif submission.status == 'Approved' %}
+
+                                <span class="bg-green-900/40 text-green-300 border border-green-800 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
+                                    Approved
+                                </span>
+
+                            {% else %}
+
+                                <span class="bg-red-900/40 text-red-300 border border-red-800 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
+                                    Rejected
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Submission Details -->
+                        <div class="mt-5 space-y-3 text-gray-300">
+
+                            <p>
+                                <strong class="text-amber-400">Address:</strong>
+                                {{ submission.address }}
+                            </p>
+
+                            <p>
+                                <strong class="text-amber-400">Description:</strong>
+                                {{ submission.description or 'No description provided' }}
+                            </p>
+
+                            <p>
+                                <strong class="text-amber-400">Submitted By:</strong>
+                                {{ submission.submitted_by }}
+                            </p>
+
+                            <p>
+                                <strong class="text-amber-400">Email:</strong>
+                                {{ submission.user_email }}
+                            </p>
+
+                            <p>
+                                <strong class="text-amber-400">Submission ID:</strong>
+                                #{{ submission.submission_id }}
+                            </p>
+
+                        </div>
+
+                        <!-- Approve and Reject Buttons -->
+                        {% if submission.status == 'Pending' %}
+
+                            <div class="flex flex-wrap gap-3 mt-6 pt-5 border-t border-gray-800">
+
+                                <form method="POST"
+                                      action="{{ url_for('admin.approve_submission', submission_id=submission.submission_id) }}"
+                                      onsubmit="return confirm('Approve this coffee shop and add it to CoffeeScout?');">
+
+                                    <button type="submit"
+                                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg font-semibold transition">
+                                        ✓ Approve
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('admin.reject_submission', submission_id=submission.submission_id) }}"
+                                      onsubmit="return confirm('Are you sure you want to reject this submission?');">
+
+                                    <button type="submit"
+                                            class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-semibold transition">
+                                        ✕ Reject
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="mt-6 pt-5 border-t border-gray-800">
+
+                                <p class="text-gray-500 text-sm">
+                                    This submission has already been processed.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- Empty State -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-10 text-center">
+
+                <div class="text-5xl mb-4">📋</div>
+
+                <h3 class="text-xl font-semibold text-white">
+                    No Shop Submissions Yet
+                </h3>
+
+                <p class="text-gray-400 mt-2">
+                    User-submitted coffee shops will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

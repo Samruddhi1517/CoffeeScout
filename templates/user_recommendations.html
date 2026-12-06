@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | Personalized Recommendations</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        .recommendation-card {
+            transition: all 0.25s ease;
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            border-color: #b45309;
+        }
+
+        .match-bar {
+            height: 7px;
+            background: #374151;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .match-progress {
+            height: 100%;
+            background: linear-gradient(to right, #d97706, #fbbf24);
+            border-radius: 20px;
+        }
+    </style>
+
+</head>
+
+
+<body class="min-h-screen bg-gray-950 text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-2xl font-bold text-amber-400">
+                ☕ CoffeeScout
+            </a>
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-5 py-2 rounded-lg text-sm transition">
+                ← Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main class="max-w-7xl mx-auto px-6 py-10">
+
+        <!-- Page Heading -->
+        <section class="mb-9">
+
+            <p class="text-amber-500 text-sm font-semibold uppercase tracking-widest">
+                AI-Powered Discovery
+            </p>
+
+            <h1 class="text-3xl md:text-4xl font-bold mt-3">
+                ⭐ Your Personalized Recommendations
+            </h1>
+
+            <p class="text-gray-400 mt-3">
+                Coffee shops selected according to your saved preferences.
+                Find the place that suits you best!
+            </p>
+
+        </section>
+
+
+        {% if recommendations %}
+
+            <!-- Recommendation Information -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+                <div>
+
+                    <h2 class="font-bold text-lg">
+                        Recommended Coffee Shops
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-1">
+                        Ranked according to your preference match score.
+                    </p>
+
+                </div>
+
+                <span class="bg-amber-900/30 border border-amber-800 text-amber-400 px-4 py-2 rounded-full text-sm font-semibold">
+                    {{ recommendations|length }} Recommendations
+                </span>
+
+            </div>
+
+
+            <!-- Recommendation Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                {% for shop in recommendations %}
+
+                    {% set match_percentage = (shop.recommendation_score / 110) * 100 %}
+
+                    <div class="recommendation-card bg-gray-900 rounded-2xl p-6 border border-gray-800 shadow-lg">
+
+                        <!-- Shop Heading -->
+                        <div class="flex items-start justify-between gap-3 mb-4">
+
+                            <div>
+
+                                <p class="text-amber-500 text-xs font-semibold uppercase tracking-wider mb-2">
+                                    Recommendation #{{ loop.index }}
+                                </p>
+
+                                <h2 class="text-xl font-bold text-white">
+                                    {{ shop.shop_name }}
+                                </h2>
+
+                            </div>
+
+                            <div class="text-3xl">
+                                ☕
+                            </div>
+
+                        </div>
+
+
+                        <!-- Location -->
+                        <div class="bg-gray-950 border border-gray-800 rounded-lg p-3 mb-5">
+
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                📍 {{ shop.address or 'Address not available' }},
+                                {{ shop.city or 'City not available' }}
+                            </p>
+
+                        </div>
+
+
+                        <!-- Match Score -->
+                        <div class="mb-5">
+
+                            <div class="flex justify-between items-center mb-2">
+
+                                <span class="text-gray-400 text-sm font-semibold">
+                                    Preference Match
+                                </span>
+
+                                <span class="text-amber-400 text-lg font-bold">
+                                    {{ "%.2f"|format(match_percentage) }}%
+                                </span>
+
+                            </div>
+
+                            <div class="match-bar">
+
+                                <div class="match-progress"
+                                     style="width: {{ match_percentage }}%;">
+                                </div>
+
+                            </div>
+
+                            <p class="text-gray-500 text-xs mt-2">
+                                Based on your saved preferences and shop rating.
+                            </p>
+
+                        </div>
+
+
+                        <!-- Rating -->
+                        <div class="flex justify-between items-center mb-5">
+
+                            <span class="text-yellow-400 font-semibold">
+                                ★ {{ "%.1f"|format(shop.average_rating or 0) }} / 5
+                            </span>
+
+                            <span class="bg-amber-900/30 border border-amber-800 text-amber-300 px-3 py-1 rounded-full text-xs font-semibold">
+                                Recommended
+                            </span>
+
+                        </div>
+
+
+                        <!-- Shop Details -->
+                        <div class="space-y-3 mb-5">
+
+                            <div class="flex justify-between text-sm">
+
+                                <span class="text-gray-400">
+                                    💰 Budget
+                                </span>
+
+                                <span class="text-gray-200 font-medium">
+                                    {{ shop.price_range or 'Not specified' }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="flex justify-between text-sm">
+
+                                <span class="text-gray-400">
+                                    🔊 Noise Level
+                                </span>
+
+                                <span class="text-gray-200 font-medium">
+                                    {{ shop.noise_level or 'Not specified' }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="flex justify-between text-sm">
+
+                                <span class="text-gray-400">
+                                    📶 Wi-Fi
+                                </span>
+
+                                <span class="{% if shop.wifi %}text-green-400{% else %}text-gray-500{% endif %} font-medium">
+                                    {{ 'Available' if shop.wifi else 'Not available' }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="flex justify-between text-sm">
+
+                                <span class="text-gray-400">
+                                    🔌 Charging
+                                </span>
+
+                                <span class="{% if shop.charging_outlets %}text-green-400{% else %}text-gray-500{% endif %} font-medium">
+                                    {{ 'Available' if shop.charging_outlets else 'Not available' }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="flex justify-between text-sm">
+
+                                <span class="text-gray-400">
+                                    🪑 Seating
+                                </span>
+
+                                <span class="text-gray-200 font-medium text-right">
+                                    {% if shop.indoor_seating and shop.outdoor_seating %}
+                                        Indoor & Outdoor
+                                    {% elif shop.indoor_seating %}
+                                        Indoor
+                                    {% elif shop.outdoor_seating %}
+                                        Outdoor
+                                    {% else %}
+                                        Not available
+                                    {% endif %}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Match Reasons -->
+                        <div class="border-t border-gray-800 pt-5">
+
+                            <h3 class="text-amber-400 font-semibold mb-3">
+                                ✨ Why We Recommend This Shop
+                            </h3>
+
+                            {% if shop.match_reasons %}
+
+                                <ul class="space-y-2">
+
+                                    {% for reason in shop.match_reasons %}
+
+                                        <li class="flex items-start gap-2 text-gray-300 text-sm">
+
+                                            <span class="text-green-400">✓</span>
+
+                                            <span>{{ reason }}</span>
+
+                                        </li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            {% else %}
+
+                                <p class="text-gray-500 text-sm">
+                                    No preference matches found.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+            <!-- Empty State -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-10 text-center">
+
+                <div class="text-6xl mb-5">
+                    ☕
+                </div>
+
+                <h2 class="text-2xl font-bold text-amber-400 mb-3">
+                    No Recommendations Available
+                </h2>
+
+                <p class="text-gray-400 mb-6 max-w-lg mx-auto">
+                    Please save your preferences first or check back when
+                    more coffee shops are available.
+                </p>
+
+                <a href="{{ url_for('auth.user_preferences') }}"
+                   class="inline-block bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-3 rounded-lg transition">
+                    Set My Preferences →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Update Preferences -->
+        <div class="mt-10 text-center">
+
+            <a href="{{ url_for('auth.user_preferences') }}"
+               class="inline-block border border-amber-700 text-amber-400 hover:bg-amber-900/30 px-6 py-3 rounded-lg transition font-semibold">
+                ⚙️ Update My Preferences
+            </a>
+
+        </div>
+
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-500 text-sm mt-14 border-t border-gray-800 pt-6">
+
+            <p>
+                ☕ CoffeeScout — Find Your Perfect Coffee Spot.
+            </p>
+
+            <p class="mt-2 text-xs">
+                Discover • Personalize • Enjoy
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

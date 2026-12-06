@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CoffeeScout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gray-950 text-white flex items-center justify-center p-5">
+
+<div class="w-full max-w-md bg-gray-900 p-8 rounded-2xl shadow-xl">
+
+    <h1 class="text-3xl font-bold text-center mb-2">☕ CoffeeScout</h1>
+    <p class="text-gray-400 text-center mb-8">Welcome back!</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="p-3 mb-4 rounded-lg bg-gray-800 text-center">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+
+        <label class="block mb-2">Email Address</label>
+        <input type="email" name="email" required
+            class="w-full p-3 mb-4 rounded-lg bg-gray-800 border border-gray-700">
+
+        <label class="block mb-2">Password</label>
+        <input type="password" name="password" required
+            class="w-full p-3 mb-6 rounded-lg bg-gray-800 border border-gray-700">
+
+        <button type="submit"
+            class="w-full bg-amber-600 hover:bg-amber-700 p-3 rounded-lg font-bold">
+            Login
+        </button>
+
+    </form>
+
+    <p class="text-center text-gray-400 mt-6">
+        Don't have an account?
+        <a href="{{ url_for('auth.register') }}" class="text-amber-400">Register</a>
+    </p>
+
+</div>
+</body>
+</html>

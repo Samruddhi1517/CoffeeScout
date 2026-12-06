@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | Manage Reviews</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gray-950 text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5 flex justify-between items-center">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="text-2xl font-bold text-amber-400">
+            ☕ CoffeeScout Admin
+        </a>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="text-sm text-gray-300 hover:text-amber-400">
+            Admin Dashboard
+        </a>
+
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6">
+
+        <!-- Heading -->
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+
+            <div>
+                <h2 class="text-3xl font-bold">
+                    Manage User Reviews
+                </h2>
+
+                <p class="text-gray-400 mt-2">
+                    View and manage reviews submitted by users.
+                </p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="bg-gray-800 border border-gray-700 text-white px-5 py-3 rounded-lg hover:bg-gray-700 transition">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="mb-4 p-4 rounded-lg border border-amber-700 bg-amber-900/30 text-amber-300">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Review Statistics -->
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 mb-6">
+
+            <p class="text-gray-400 text-sm">
+                Total User Reviews
+            </p>
+
+            <h3 class="text-3xl font-bold text-amber-400 mt-2">
+                {{ reviews|length }}
+            </h3>
+
+        </div>
+
+        <!-- Reviews Table -->
+        <div class="bg-gray-900 border border-gray-800 rounded-xl shadow-lg overflow-x-auto">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-gray-800 text-gray-300">
+
+                    <tr>
+                        <th class="p-4">Review ID</th>
+                        <th class="p-4">User</th>
+                        <th class="p-4">Coffee Shop</th>
+                        <th class="p-4">Rating</th>
+                        <th class="p-4">Comment</th>
+                        <th class="p-4">Date</th>
+                        <th class="p-4">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody class="text-gray-300">
+
+                    {% for review in reviews %}
+
+                    <tr class="border-t border-gray-800 hover:bg-gray-800/70 transition">
+
+                        <td class="p-4">
+                            {{ review.review_id }}
+                        </td>
+
+                        <td class="p-4 font-semibold text-white">
+                            {{ review.user_name }}
+                        </td>
+
+                        <td class="p-4">
+                            {{ review.shop_name }}
+                        </td>
+
+                        <td class="p-4 text-amber-400 font-semibold">
+                            {% if review.rating is not none %}
+                                {{ review.rating }} / 5 ⭐
+                            {% else %}
+                                Not rated
+                            {% endif %}
+                        </td>
+
+                        <td class="p-4 max-w-xs">
+                            {{ review.comment or 'No comment' }}
+                        </td>
+
+                        <td class="p-4 whitespace-nowrap">
+                            {{ review.created_at.strftime('%d-%m-%Y') }}
+                        </td>
+
+                        <td class="p-4">
+
+                            <form action="{{ url_for('admin.delete_review', review_id=review.review_id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this review? This action cannot be undone.');">
+
+                                <button type="submit"
+                                        class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="p-10 text-center text-gray-400">
+
+                            <div class="text-4xl mb-3">⭐</div>
+
+                            <p class="text-lg font-semibold">
+                                No User Reviews Found
+                            </p>
+
+                            <p class="text-sm mt-2">
+                                User reviews will appear here when submitted.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Submit a Coffee Shop | CoffeeScout</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        .form-card {
+            transition: border-color 0.3s ease;
+        }
+
+        .form-card:focus-within {
+            border-color: #92400e;
+        }
+
+        .form-input {
+            background: #030712;
+            border: 1px solid #374151;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+        }
+
+        .form-input::placeholder {
+            color: #6b7280;
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-2xl font-bold text-amber-400">
+                ☕ CoffeeScout
+            </a>
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-sm text-gray-300 hover:text-amber-400 transition">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main class="max-w-3xl mx-auto px-5 py-10 md:py-14">
+
+        <!-- Page Introduction -->
+        <section class="text-center mb-8">
+
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-4xl mb-5">
+                ☕
+            </div>
+
+            <p class="text-amber-500 text-sm font-semibold uppercase tracking-widest">
+                Grow Our Coffee Community
+            </p>
+
+            <h1 class="text-3xl md:text-4xl font-bold mt-3">
+                Suggest a Coffee Shop
+            </h1>
+
+            <p class="text-gray-400 mt-3 max-w-xl mx-auto leading-relaxed">
+                Know a hidden gem or a wonderful café?
+                Share it with the CoffeeScout community and help others discover it.
+            </p>
+
+        </section>
+
+
+        <!-- Form Card -->
+        <section class="form-card bg-gray-900 border border-gray-800 rounded-2xl p-6 md:p-9 shadow-xl">
+
+            <div class="mb-7">
+
+                <h2 class="text-xl font-bold">
+                    Shop Details
+                </h2>
+
+                <p class="text-gray-400 text-sm mt-2">
+                    Enter the details below to recommend a coffee shop.
+                </p>
+
+            </div>
+
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+
+                    <div class="mb-5 p-4 rounded-xl border
+                        {% if category == 'success' %}
+                            bg-green-900/30 border-green-800 text-green-300
+                        {% else %}
+                            bg-red-900/30 border-red-800 text-red-300
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endwith %}
+
+
+            <!-- Submission Form -->
+            <form method="POST" action="{{ url_for('auth.submit_shop') }}">
+
+                <!-- Shop Name -->
+                <div class="mb-6">
+
+                    <label for="shop_name"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Coffee Shop Name
+                        <span class="text-amber-500">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="shop_name"
+                        name="shop_name"
+                        required
+                        maxlength="150"
+                        placeholder="e.g. Third Wave Coffee"
+                        class="form-input w-full rounded-xl px-4 py-3">
+
+                    <p class="text-gray-500 text-xs mt-2">
+                        Enter the official name of the coffee shop.
+                    </p>
+
+                </div>
+
+
+                <!-- Address -->
+                <div class="mb-6">
+
+                    <label for="address"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Shop Address
+                        <span class="text-amber-500">*</span>
+                    </label>
+
+                    <textarea
+                        id="address"
+                        name="address"
+                        required
+                        rows="3"
+                        placeholder="Enter the complete address, area and city..."
+                        class="form-input w-full rounded-xl px-4 py-3 resize-y"></textarea>
+
+                    <p class="text-gray-500 text-xs mt-2">
+                        Add enough location details to help others find the shop.
+                    </p>
+
+                </div>
+
+
+                <!-- Description -->
+                <div class="mb-8">
+
+                    <label for="description"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Description
+                        <span class="text-gray-500 font-normal">(Optional)</span>
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        placeholder="Tell us about the atmosphere, coffee, seating, facilities or what makes this place special..."
+                        class="form-input w-full rounded-xl px-4 py-3 resize-y"></textarea>
+
+                </div>
+
+
+                <!-- Submit Button -->
+                <button
+                    type="submit"
+                    class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-amber-950/30">
+
+                    ☕ Submit Coffee Shop
+
+                </button>
+
+            </form>
+
+
+            <!-- Approval Information -->
+            <div class="mt-7 bg-gray-950 border border-gray-800 rounded-xl p-4">
+
+                <div class="flex items-start gap-3">
+
+                    <span class="text-amber-400 text-xl">
+                        ℹ️
+                    </span>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-200 text-sm">
+                            What happens next?
+                        </h3>
+
+                        <p class="text-gray-400 text-sm mt-2 leading-relaxed">
+                            Your submission will be sent to the CoffeeScout admin
+                            for review. It will remain pending until the admin
+                            approves or rejects it. You can track its status
+                            from the My Submissions section.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-600 text-sm mt-10">
+
+            <p>
+                ☕ CoffeeScout — Find Your Perfect Coffee Spot.
+            </p>
+
+            <p class="mt-2 text-xs">
+                Discover • Share • Enjoy
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | Admin Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-gray-950 text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 md:px-8 py-5 flex justify-between items-center">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="text-2xl font-bold text-amber-400">
+            ☕ CoffeeScout Admin
+        </a>
+
+        <a href="{{ url_for('auth.dashboard') }}"
+   class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+    User Dashboard
+</a>
+
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6 md:p-8">
+
+        <!-- Dashboard Heading -->
+        <div class="mb-8">
+
+            <h2 class="text-3xl font-bold">
+                Admin Dashboard
+            </h2>
+
+            <p class="text-gray-400 mt-2">
+                Welcome, {{ current_user.name }}!
+                Manage CoffeeScout from here.
+            </p>
+
+        </div>
+
+        <!-- Admin Dashboard Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Coffee Shops -->
+            <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-amber-600 transition">
+
+                <div class="text-4xl mb-4">☕</div>
+
+                <h3 class="text-xl font-bold">
+                    Coffee Shops
+                </h3>
+
+                <p class="text-gray-400 mt-2">
+                    Add, edit and delete coffee shop details.
+                    Manage shop information and facilities.
+                </p>
+
+                <a href="{{ url_for('admin.shops') }}"
+                   class="inline-block mt-5 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg transition">
+                    Manage Coffee Shops
+                </a>
+
+            </div>
+
+            <!-- User Reviews -->
+            <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-amber-600 transition">
+
+                <div class="text-4xl mb-4">⭐</div>
+
+                <h3 class="text-xl font-bold">
+                    User Reviews
+                </h3>
+
+                <p class="text-gray-400 mt-2">
+                    View and manage reviews submitted by users.
+                    Maintain review quality and feedback.
+                </p>
+
+                <a href="{{ url_for('admin.reviews') }}"
+                   class="inline-block mt-5 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg transition">
+                    Manage Reviews
+                </a>
+
+            </div>
+
+            <!-- Reports & Analytics -->
+            <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-amber-600 transition">
+
+                <div class="text-4xl mb-4">📊</div>
+
+                <h3 class="text-xl font-bold">
+                    Reports & Analytics
+                </h3>
+
+                <p class="text-gray-400 mt-2">
+                    View user statistics, coffee shop performance,
+                    reviews, ratings and popular shops.
+                </p>
+
+                <a href="{{ url_for('admin.analytics') }}"
+                   class="inline-block mt-5 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg transition">
+                    View Analytics
+                </a>
+
+            </div>
+
+            <!-- Shop Submissions -->
+            <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-amber-600 transition">
+
+                <div class="text-4xl mb-4">📋</div>
+
+                <h3 class="text-xl font-bold">
+                    Shop Submissions
+                </h3>
+
+                <p class="text-gray-400 mt-2">
+                    Review, approve and reject coffee shop
+                    suggestions submitted by users.
+                </p>
+
+                <a href="{{ url_for('admin.submissions') }}"
+                   class="inline-block mt-5 bg-amber-600 hover:bg-amber-700 px-5 py-3 rounded-lg transition">
+                    Manage Submissions
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

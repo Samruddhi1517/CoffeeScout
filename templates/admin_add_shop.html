@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | Add Coffee Shop</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        .form-input {
+            background: #030712;
+            border: 1px solid #374151;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+        }
+
+        .form-input::placeholder {
+            color: #6b7280;
+        }
+
+        .section-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .facility-option {
+            background: #030712;
+            border: 1px solid #374151;
+            transition: all 0.2s ease;
+        }
+
+        .facility-option:hover {
+            border-color: #d97706;
+            background: #1c1917;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #d97706;
+            width: 17px;
+            height: 17px;
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="text-2xl font-bold text-amber-400">
+                ☕ CoffeeScout
+                <span class="text-sm text-gray-400 font-normal ml-1">Admin</span>
+            </a>
+
+            <a href="{{ url_for('admin.shops') }}"
+               class="text-sm text-gray-300 hover:text-amber-400 transition">
+                ← Back to Coffee Shops
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main class="max-w-4xl mx-auto px-5 py-10 md:py-12">
+
+        <!-- Page Heading -->
+        <section class="mb-8">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-3xl">
+                    ☕
+                </div>
+
+                <div>
+                    <p class="text-amber-500 text-xs font-semibold uppercase tracking-widest">
+                        Admin Management
+                    </p>
+
+                    <h1 class="text-3xl md:text-4xl font-bold mt-1">
+                        Add New Coffee Shop
+                    </h1>
+                </div>
+
+            </div>
+
+            <p class="text-gray-400 mt-5 leading-relaxed">
+                Add a coffee shop to CoffeeScout by entering its details,
+                location, facilities and images.
+            </p>
+
+        </section>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="mb-5 p-4 rounded-xl border
+                    {% if category == 'success' %}
+                        bg-green-900/30 border-green-800 text-green-300
+                    {% else %}
+                        bg-red-900/30 border-red-800 text-red-300
+                    {% endif %}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- Add Shop Form -->
+        <form method="POST"
+              action="{{ url_for('admin.add_shop') }}"
+              enctype="multipart/form-data"
+              class="space-y-6">
+
+
+            <!-- Basic Information -->
+            <section class="section-card">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold">
+                        <span class="text-amber-400">01.</span>
+                        Basic Information
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        Enter the name and description of the coffee shop.
+                    </p>
+
+                </div>
+
+
+                <div class="mb-5">
+
+                    <label for="shop_name"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Shop Name <span class="text-amber-500">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="shop_name"
+                        name="shop_name"
+                        required
+                        maxlength="150"
+                        placeholder="Example: The Coffee House"
+                        class="form-input w-full rounded-xl px-4 py-3">
+
+                </div>
+
+
+                <div class="mb-5">
+
+                    <label for="description"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="3"
+                        placeholder="Describe the coffee shop and its atmosphere..."
+                        class="form-input w-full rounded-xl px-4 py-3 resize-y"></textarea>
+
+                </div>
+
+
+                <div>
+
+                    <label for="address"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Address
+                    </label>
+
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="2"
+                        placeholder="Enter the complete shop address..."
+                        class="form-input w-full rounded-xl px-4 py-3 resize-y"></textarea>
+
+                </div>
+
+            </section>
+
+
+            <!-- Location and Pricing -->
+            <section class="section-card">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold">
+                        <span class="text-amber-400">02.</span>
+                        Location & Pricing
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        Add the shop's location and price category.
+                    </p>
+
+                </div>
+
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+
+                    <div>
+
+                        <label for="city"
+                               class="block text-sm font-semibold text-gray-200 mb-2">
+                            City
+                        </label>
+
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder="Pune"
+                            class="form-input w-full rounded-xl px-4 py-3">
+
+                    </div>
+
+
+                    <div>
+
+                        <label for="price_range"
+                               class="block text-sm font-semibold text-gray-200 mb-2">
+                            Price Range
+                        </label>
+
+                        <select
+                            id="price_range"
+                            name="price_range"
+                            class="form-input w-full rounded-xl px-4 py-3">
+
+                            <option value="">Select price range</option>
+                            <option value="Budget">Budget</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Premium">Premium</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <div>
+
+                        <label for="latitude"
+                               class="block text-sm font-semibold text-gray-200 mb-2">
+                            Latitude
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="latitude"
+                            name="latitude"
+                            placeholder="18.5204"
+                            class="form-input w-full rounded-xl px-4 py-3">
+
+                    </div>
+
+
+                    <div>
+
+                        <label for="longitude"
+                               class="block text-sm font-semibold text-gray-200 mb-2">
+                            Longitude
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="longitude"
+                            name="longitude"
+                            placeholder="73.8567"
+                            class="form-input w-full rounded-xl px-4 py-3">
+
+                    </div>
+
+                </div>
+
+
+                <p class="text-gray-500 text-xs mt-3">
+                    Coordinates help display the coffee shop on the CoffeeScout map.
+                </p>
+
+            </section>
+
+
+            <!-- Environment -->
+            <section class="section-card">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold">
+                        <span class="text-amber-400">03.</span>
+                        Shop Environment
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        Specify the noise level and atmosphere.
+                    </p>
+
+                </div>
+
+
+                <label for="noise_level"
+                       class="block text-sm font-semibold text-gray-200 mb-2">
+                    Noise Level
+                </label>
+
+                <select
+                    id="noise_level"
+                    name="noise_level"
+                    class="form-input w-full rounded-xl px-4 py-3">
+
+                    <option value="">Select noise level</option>
+                    <option value="Quiet">Quiet</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="Loud">Loud</option>
+
+                </select>
+
+            </section>
+
+
+            <!-- Facilities -->
+            <section class="section-card">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold">
+                        <span class="text-amber-400">04.</span>
+                        Coffee Shop Facilities
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        Select all facilities available at this coffee shop.
+                    </p>
+
+                </div>
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <label class="facility-option flex items-center gap-3 p-4 rounded-xl cursor-pointer">
+                        <input type="checkbox" name="wifi">
+                        <span>📶 Wi-Fi</span>
+                    </label>
+
+
+                    <label class="facility-option flex items-center gap-3 p-4 rounded-xl cursor-pointer">
+                        <input type="checkbox" name="charging_outlets">
+                        <span>🔌 Charging Outlets</span>
+                    </label>
+
+
+                    <label class="facility-option flex items-center gap-3 p-4 rounded-xl cursor-pointer">
+                        <input type="checkbox" name="indoor_seating">
+                        <span>🪑 Indoor Seating</span>
+                    </label>
+
+
+                    <label class="facility-option flex items-center gap-3 p-4 rounded-xl cursor-pointer">
+                        <input type="checkbox" name="outdoor_seating">
+                        <span>🌳 Outdoor Seating</span>
+                    </label>
+
+
+                    <label class="facility-option flex items-center gap-3 p-4 rounded-xl cursor-pointer sm:col-span-2">
+                        <input type="checkbox" name="work_friendly">
+                        <span>💻 Work Friendly</span>
+                    </label>
+
+                </div>
+
+            </section>
+
+
+            <!-- Shop Images -->
+            <section class="section-card">
+
+                <div class="mb-6">
+
+                    <h2 class="text-xl font-bold">
+                        <span class="text-amber-400">05.</span>
+                        Coffee Shop Image
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-2">
+                        Upload a shop image or provide an image URL.
+                    </p>
+
+                </div>
+
+
+                <div class="mb-6">
+
+                    <label for="image_file"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Upload Image
+                    </label>
+
+                    <input
+                        type="file"
+                        id="image_file"
+                        name="image_file"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        class="form-input w-full rounded-xl p-3">
+
+                    <p class="text-gray-500 text-xs mt-2">
+                        Supported formats: JPG, JPEG, PNG and WEBP.
+                    </p>
+
+                    <div id="imagePreviewContainer" class="hidden mt-4">
+
+                        <p class="text-sm text-gray-400 mb-2">
+                            Image Preview
+                        </p>
+
+                        <img id="imagePreview"
+                             alt="Coffee shop preview"
+                             class="w-full max-h-64 object-cover rounded-xl border border-gray-700">
+
+                    </div>
+
+                </div>
+
+
+                <div class="text-center text-gray-500 text-sm mb-6">
+                    — OR —
+                </div>
+
+
+                <div>
+
+                    <label for="image"
+                           class="block text-sm font-semibold text-gray-200 mb-2">
+                        Image URL
+                    </label>
+
+                    <input
+                        type="url"
+                        id="image"
+                        name="image"
+                        placeholder="https://example.com/coffee-shop.jpg"
+                        class="form-input w-full rounded-xl px-4 py-3">
+
+                </div>
+
+            </section>
+
+
+            <!-- Form Actions -->
+            <section class="flex flex-col sm:flex-row gap-3 pt-2">
+
+                <button
+                    type="submit"
+                    class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-amber-950/30">
+
+                    ☕ Add Coffee Shop
+
+                </button>
+
+
+                <a href="{{ url_for('admin.shops') }}"
+                   class="flex-1 text-center bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold py-3.5 rounded-xl transition">
+
+                    Cancel
+
+                </a>
+
+            </section>
+
+
+        </form>
+
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-600 text-sm mt-10">
+            ☕ CoffeeScout Admin — Manage Your Coffee Community.
+        </footer>
+
+    </main>
+
+
+    <!-- Image Preview Script -->
+    <script>
+
+        const imageInput = document.getElementById('image_file');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const previewImage = document.getElementById('imagePreview');
+
+        imageInput.addEventListener('change', function () {
+
+            const file = this.files[0];
+
+            if (!file) {
+                previewContainer.classList.add('hidden');
+                previewImage.removeAttribute('src');
+                return;
+            }
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('Please select a JPG, PNG or WEBP image.');
+                this.value = '';
+                previewContainer.classList.add('hidden');
+                previewImage.removeAttribute('src');
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                previewImage.src = event.target.result;
+                previewContainer.classList.remove('hidden');
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    </script>
+
+</body>
+</html>

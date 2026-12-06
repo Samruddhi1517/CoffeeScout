@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Coffee Shops | CoffeeScout</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            background: #030712;
+        }
+
+        .shop-card {
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .shop-card:hover {
+            transform: translateY(-4px);
+            border-color: #d97706;
+        }
+
+        .coffee-marker {
+            background: #d97706;
+            border: 3px solid white;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .coffee-marker span {
+            transform: rotate(45deg);
+            font-size: 18px;
+        }
+
+        #coffeeMap {
+            height: 420px;
+            width: 100%;
+            border-radius: 14px;
+            z-index: 1;
+        }
+
+        .shop-image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.shop-description-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.shop-card:hover .shop-description-overlay {
+    opacity: 1;
+}
+
+.shop-description-overlay p {
+    color: #e5e7eb;
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: center;
+}
+    </style>
+</head>
+
+<body class="min-h-screen text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-2xl font-bold text-amber-500">
+                ☕ CoffeeScout
+            </a>
+
+            
+<div class="flex items-center gap-4">
+
+    <a href="{{ url_for('auth.dashboard') }}"
+       class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-semibold transition">
+        Dashboard
+    </a>
+
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('admin.dashboard') }}"
+       class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+        Admin Dashboard
+    </a>
+    {% endif %}
+
+    <a href="{{ url_for('auth.user_favourites') }}"
+       class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-semibold transition">
+        Favourites
+    </a>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <button type="submit"
+                class="bg-red-700 hover:bg-red-800 text-white px-5 py-2 rounded-lg font-semibold transition">
+            Logout
+        </button>
+
+    </form>
+
+</div>
+
+        </div>
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-5 py-10">
+
+        <!-- Heading -->
+        <div class="mb-8">
+            <p class="text-amber-500 font-semibold text-sm uppercase tracking-widest">
+                Discover your next favourite place
+            </p>
+
+            <h1 class="text-4xl font-bold mt-2">
+                Explore Coffee Shops ☕
+            </h1>
+
+            <p class="text-gray-400 mt-3">
+                Find coffee shops that match your mood, budget and work preferences.
+            </p>
+        </div>
+
+
+        <!-- Search and Filters -->
+        <section class="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-8">
+
+            <form method="GET" action="{{ url_for('auth.user_shops') }}">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                    <!-- Search -->
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-2">
+                            Search Shop
+                        </label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ request.args.get('search', '') }}"
+                            placeholder="Shop name or city"
+                            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <!-- Noise -->
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-2">
+                            Noise Level
+                        </label>
+
+                        <select name="noise"
+                                class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white">
+                            <option value="">All Noise Levels</option>
+                            <option value="Quiet" {% if request.args.get('noise') == 'Quiet' %}selected{% endif %}>Quiet</option>
+                            <option value="Moderate" {% if request.args.get('noise') == 'Moderate' %}selected{% endif %}>Moderate</option>
+                            <option value="Loud" {% if request.args.get('noise') == 'Loud' %}selected{% endif %}>Loud</option>
+                        </select>
+                    </div>
+
+                    <!-- Budget -->
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-2">
+                            Budget
+                        </label>
+
+                        <select name="budget"
+                                class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white">
+                            <option value="">All Budgets</option>
+                            <option value="Low" {% if request.args.get('budget') == 'Low' %}selected{% endif %}>Low</option>
+                            <option value="Moderate" {% if request.args.get('budget') == 'Moderate' %}selected{% endif %}>Moderate</option>
+                            <option value="High" {% if request.args.get('budget') == 'High' %}selected{% endif %}>High</option>
+                        </select>
+                    </div>
+
+                    <!-- Sorting -->
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-2">
+                            Sort By
+                        </label>
+
+                        <select name="sort"
+                                class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white">
+                            <option value="">Default</option>
+                            <option value="rating_high" {% if request.args.get('sort') == 'rating_high' %}selected{% endif %}>Highest Rating</option>
+                            <option value="rating_low" {% if request.args.get('sort') == 'rating_low' %}selected{% endif %}>Lowest Rating</option>
+                            <option value="name" {% if request.args.get('sort') == 'name' %}selected{% endif %}>Shop Name</option>
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <!-- Facility Filters -->
+                <div class="mt-6">
+
+                    <p class="text-gray-300 font-semibold mb-3">
+                        Filter by Facilities
+                    </p>
+
+                    <div class="flex flex-wrap gap-5 text-sm text-gray-300">
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="wifi" value="1"
+                                   {% if request.args.get('wifi') %}checked{% endif %}
+                                   class="accent-amber-500">
+                            Wi-Fi
+                        </label>
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="charging" value="1"
+                                   {% if request.args.get('charging') %}checked{% endif %}
+                                   class="accent-amber-500">
+                            Charging Outlets
+                        </label>
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="indoor" value="1"
+                                   {% if request.args.get('indoor') %}checked{% endif %}
+                                   class="accent-amber-500">
+                            Indoor Seating
+                        </label>
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="outdoor" value="1"
+                                   {% if request.args.get('outdoor') %}checked{% endif %}
+                                   class="accent-amber-500">
+                            Outdoor Seating
+                        </label>
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="work_friendly" value="1"
+                                   {% if request.args.get('work_friendly') %}checked{% endif %}
+                                   class="accent-amber-500">
+                            Work Friendly
+                        </label>
+
+                    </div>
+                </div>
+
+
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap gap-3 mt-6">
+
+                    <button type="submit"
+                            class="bg-amber-600 hover:bg-amber-700 px-6 py-3 rounded-lg font-semibold transition">
+                        🔍 Apply Filters
+                    </button>
+
+                    <a href="{{ url_for('auth.user_shops') }}"
+                       class="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-lg font-semibold transition">
+                        Clear Filters
+                    </a>
+
+                </div>
+
+            </form>
+        </section>
+
+
+        <!-- Map Toggle -->
+        <div class="mb-6">
+
+            <button
+                type="button"
+                id="toggleMapButton"
+                onclick="toggleCoffeeMap()"
+                class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-amber-400 px-6 py-3 rounded-lg font-semibold transition">
+
+                📍 Open Coffee Map ▼
+            </button>
+
+        </div>
+
+
+        <!-- Hidden Map -->
+        <section id="coffeeMapContainer"
+                 class="hidden bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-8">
+
+            <h2 class="text-xl font-bold text-amber-400 mb-4">
+                Coffee Shops on Map
+            </h2>
+
+            <div id="coffeeMap"></div>
+
+        </section>
+
+
+        <!-- Coffee Shop Results -->
+        <div class="flex justify-between items-center mb-6">
+
+            <h2 class="text-2xl font-bold">
+                Available Coffee Shops
+            </h2>
+
+            <span class="text-gray-400 text-sm">
+                {{ shops|length }} shop(s) found
+            </span>
+
+        </div>
+
+
+        {% if shops %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+
+            {% for shop in shops %}
+
+            <article
+                class="shop-card bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden"
+                data-lat="{{ shop.latitude or '' }}"
+                data-lng="{{ shop.longitude or '' }}"
+                data-name="{{ shop.shop_name }}"
+                data-city="{{ shop.city or '' }}"
+                data-address="{{ shop.address or '' }}">
+
+                <!-- Shop Image -->
+                <!-- Shop Image with Hover Description -->
+<div class="shop-image-container h-52 bg-gray-800">
+
+    {% if shop.image %}
+
+        {% if shop.image.startswith('http://') or shop.image.startswith('https://') %}
+            <img src="{{ shop.image }}"
+                 alt="{{ shop.shop_name }}"
+                 class="w-full h-full object-cover">
+        {% else %}
+            <img src="{{ url_for('static', filename='uploads/shops/' ~ shop.image) }}"
+                 alt="{{ shop.shop_name }}"
+                 class="w-full h-full object-cover">
+        {% endif %}
+
+    {% else %}
+
+        <div class="w-full h-full flex items-center justify-center text-6xl">
+            ☕
+        </div>
+
+    {% endif %}
+
+    <!-- Description appears on hover -->
+    <div class="shop-description-overlay">
+        <p>
+            {{ shop.description or 'No description available.' }}
+        </p>
+    </div>
+
+</div>
+
+
+                <!-- Shop Details -->
+                <div class="p-6">
+
+                    <div class="flex justify-between items-start gap-3">
+
+                        <div>
+                            <h3 class="text-xl font-bold text-white">
+                                {{ shop.shop_name }}
+                            </h3>
+
+                            <p class="text-gray-400 text-sm mt-1">
+                                📍 {{ shop.city or 'Location not specified' }}
+                            </p>
+                        </div>
+
+                        <span class="bg-amber-500/10 text-amber-400 px-3 py-1 rounded-full text-sm whitespace-nowrap">
+                            ⭐ {{ shop.average_rating or 0 }}/5
+                        </span>
+
+                    </div>
+
+
+                    
+
+
+                    <div class="mt-4 space-y-2 text-sm text-gray-300">
+
+                        <p>
+                            <span class="text-amber-400">Address:</span>
+                            {{ shop.address or 'Not available' }}
+                        </p>
+
+                        <p>
+                            <span class="text-amber-400">Budget:</span>
+                            {{ shop.price_range or 'Not specified' }}
+                        </p>
+
+                        <p>
+                            <span class="text-amber-400">Noise Level:</span>
+                            {{ shop.noise_level or 'Not specified' }}
+                        </p>
+
+                    </div>
+
+
+                    <!-- Facilities -->
+                    <div class="mt-5">
+
+                        <h4 class="text-sm font-semibold text-amber-400 mb-3">
+                            Available Facilities
+                        </h4>
+
+                        <div class="flex flex-wrap gap-2 text-xs">
+
+                            {% if shop.wifi %}
+                                <span class="bg-green-900/40 text-green-300 px-3 py-2 rounded-full">📶 Wi-Fi</span>
+                            {% endif %}
+
+                            {% if shop.charging_outlets %}
+                                <span class="bg-green-900/40 text-green-300 px-3 py-2 rounded-full">🔌 Charging</span>
+                            {% endif %}
+
+                            {% if shop.indoor_seating %}
+                                <span class="bg-blue-900/40 text-blue-300 px-3 py-2 rounded-full">🪑 Indoor</span>
+                            {% endif %}
+
+                            {% if shop.outdoor_seating %}
+                                <span class="bg-blue-900/40 text-blue-300 px-3 py-2 rounded-full">🌳 Outdoor</span>
+                            {% endif %}
+
+                            {% if shop.work_friendly %}
+                                <span class="bg-purple-900/40 text-purple-300 px-3 py-2 rounded-full">💻 Work Friendly</span>
+                            {% endif %}
+
+                            {% if not shop.wifi and not shop.charging_outlets and not shop.indoor_seating and not shop.outdoor_seating and not shop.work_friendly %}
+                                <span class="text-gray-500">No facilities listed</span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="border-gray-700 my-5">
+
+
+                    <!-- Read and Write Review Buttons: Side by Side -->
+                    <div class="grid grid-cols-2 gap-3">
+
+                        <button
+                            type="button"
+                            onclick="toggleReviewSection('reviews-{{ shop.shop_id }}', this)"
+                            data-open-label="⭐ Read Reviews ▼"
+                            data-close-label="⭐ Hide Reviews ▲"
+                            class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-amber-400 px-3 py-3 rounded-lg text-sm font-semibold transition">
+
+                            ⭐ Read Reviews ▼
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            onclick="toggleReviewSection('write-review-{{ shop.shop_id }}', this)"
+                            data-open-label="✍️ Write Review ▼"
+                            data-close-label="✍️ Hide Form ▲"
+                            class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-3 rounded-lg text-sm font-semibold transition">
+
+                            ✍️ Write Review ▼
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- Customer Reviews Section -->
+                    <div id="reviews-{{ shop.shop_id }}"
+                         class="hidden mt-4 bg-gray-800/70 border border-gray-700 rounded-xl p-4">
+
+                        <h4 class="text-lg font-bold text-amber-400 mb-4">
+                            💬 Customer Reviews & Ratings
+                        </h4>
+
+                        {% if shop.reviews %}
+
+                            <div class="space-y-4">
+
+                                {% for review in shop.reviews %}
+
+                                <div class="border-b border-gray-700 pb-4 last:border-0">
+
+                                    <div class="flex justify-between items-center gap-2">
+
+                                        <p class="font-semibold text-white">
+                                            {{ review.user_name }}
+                                        </p>
+
+                                        <span class="text-xs text-gray-500">
+                                            {{ review.created_at }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="text-amber-400 mt-2 text-sm">
+
+                                        {% for i in range(review.rating|int) %}
+                                            ★
+                                        {% endfor %}
+
+                                        {% for i in range(5 - review.rating|int) %}
+                                            ☆
+                                        {% endfor %}
+
+                                        <span class="text-gray-400 ml-1">
+                                            {{ review.rating }}/5
+                                        </span>
+
+                                    </div>
+
+
+                                    <p class="text-gray-300 text-sm mt-2">
+                                        {{ review.comment or 'No comment provided.' }}
+                                    </p>
+
+                                </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <p class="text-gray-400 text-sm">
+                                No reviews from other users yet.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Write Review Form -->
+                    <div id="write-review-{{ shop.shop_id }}"
+                         class="hidden mt-4 bg-gray-800/70 border border-amber-900/50 rounded-xl p-4">
+
+                        <h4 class="text-lg font-bold text-amber-400 mb-4">
+                            ✍️ Write Your Review
+                        </h4>
+
+                        <form
+                            action="{{ url_for('auth.submit_review', shop_id=shop.shop_id) }}"
+                            method="POST">
+
+                            <label class="block text-sm text-gray-300 mb-2">
+                                Your Rating
+                            </label>
+
+                            <select
+                                name="rating"
+                                required
+                                class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white mb-4">
+
+                                <option value="">Select Rating</option>
+                                <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ - Very Good</option>
+                                <option value="3">⭐⭐⭐ - Good</option>
+                                <option value="2">⭐⭐ - Average</option>
+                                <option value="1">⭐ - Poor</option>
+
+                            </select>
+
+
+                            <label class="block text-sm text-gray-300 mb-2">
+                                Your Comment
+                            </label>
+
+                            <textarea
+                                name="comment"
+                                rows="3"
+                                placeholder="Share your experience..."
+                                required
+                                class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 mb-4"></textarea>
+
+
+                            <button
+                                type="submit"
+                                class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-lg font-semibold transition">
+
+                                Submit Review
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- Add to Favourites -->
+                    <form
+                        action="{{ url_for('auth.add_favourite', shop_id=shop.shop_id) }}"
+                        method="POST"
+                        class="mt-5">
+
+                        <button
+                            type="submit"
+                            class="w-full bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white py-3 rounded-lg font-semibold transition">
+
+                            ❤️ Add to Favourites
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
+
+            <div class="text-6xl mb-4">☕</div>
+
+            <h3 class="text-2xl font-bold">
+                No Coffee Shops Found
+            </h3>
+
+            <p class="text-gray-400 mt-3">
+                Try changing your search or filter options.
+            </p>
+
+            <a href="{{ url_for('auth.user_shops') }}"
+               class="inline-block mt-6 bg-amber-600 hover:bg-amber-700 px-6 py-3 rounded-lg font-semibold">
+                Clear Filters
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- Review Toggle Script -->
+    <script>
+        function toggleReviewSection(sectionId, button) {
+
+            const section = document.getElementById(sectionId);
+
+            if (!section) {
+                return;
+            }
+
+            section.classList.toggle('hidden');
+
+            const isHidden = section.classList.contains('hidden');
+
+            button.textContent = isHidden
+                ? button.dataset.openLabel
+                : button.dataset.closeLabel;
+        }
+    </script>
+
+
+    <!-- Coffee Map Script -->
+    <script>
+
+        let coffeeMap = null;
+        let coffeeMapInitialized = false;
+
+        function toggleCoffeeMap() {
+
+            const container = document.getElementById('coffeeMapContainer');
+            const button = document.getElementById('toggleMapButton');
+
+            container.classList.toggle('hidden');
+
+            if (container.classList.contains('hidden')) {
+
+                button.textContent = '📍 Open Coffee Map ▼';
+
+            } else {
+
+                button.textContent = '📍 Hide Coffee Map ▲';
+
+                if (!coffeeMapInitialized) {
+                    initializeCoffeeMap();
+                    coffeeMapInitialized = true;
+                }
+
+                setTimeout(function () {
+                    if (coffeeMap) {
+                        coffeeMap.invalidateSize();
+                    }
+                }, 150);
+            }
+        }
+
+
+        function initializeCoffeeMap() {
+
+            const mapElement = document.getElementById('coffeeMap');
+
+            coffeeMap = L.map(mapElement).setView(
+                [18.5204, 73.8567],
+                12
+            );
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(coffeeMap);
+
+
+            const shopCards = document.querySelectorAll('.shop-card');
+
+            const coffeeIcon = L.divIcon({
+                className: '',
+                html: '<div class="coffee-marker"><span>☕</span></div>',
+                iconSize: [36, 36],
+                iconAnchor: [18, 36],
+                popupAnchor: [0, -35]
+            });
+
+            const validCoordinates = [];
+
+            shopCards.forEach(function (card) {
+
+                const latitude = parseFloat(card.dataset.lat);
+                const longitude = parseFloat(card.dataset.lng);
+
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                    return;
+                }
+
+                if (latitude < -90 || latitude > 90 ||
+                    longitude < -180 || longitude > 180) {
+                    return;
+                }
+
+                const name = card.dataset.name || 'Coffee Shop';
+                const city = card.dataset.city || '';
+                const address = card.dataset.address || '';
+
+                const marker = L.marker(
+                    [latitude, longitude],
+                    { icon: coffeeIcon }
+                ).addTo(coffeeMap);
+
+                // Build popup safely using textContent.
+                const popup = document.createElement('div');
+
+                const heading = document.createElement('strong');
+                heading.textContent = name;
+
+                const cityText = document.createElement('p');
+                cityText.textContent = city;
+
+                const addressText = document.createElement('p');
+                addressText.textContent = address;
+
+                const directions = document.createElement('a');
+                directions.textContent = 'Get Directions';
+                directions.href =
+                    'https://www.openstreetmap.org/directions?to=' +
+                    encodeURIComponent(latitude + ',' + longitude);
+                directions.target = '_blank';
+                directions.rel = 'noopener noreferrer';
+                directions.style.color = '#b45309';
+
+                popup.appendChild(heading);
+                popup.appendChild(cityText);
+                popup.appendChild(addressText);
+                popup.appendChild(directions);
+
+                marker.bindPopup(popup);
+
+                validCoordinates.push([latitude, longitude]);
+
+            });
+
+
+            if (validCoordinates.length > 0) {
+
+                coffeeMap.fitBounds(validCoordinates, {
+                    padding: [40, 40],
+                    maxZoom: 15
+                });
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

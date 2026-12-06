@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | AI Assistant</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #030712;
+            font-family: Arial, sans-serif;
+        }
+
+        #chatMessages {
+            height: 470px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        #chatMessages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chatMessages::-webkit-scrollbar-thumb {
+            background: #78350f;
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 13px 17px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .bot-message {
+            background: #1f2937;
+            color: #e5e7eb;
+            margin-right: auto;
+            border: 1px solid #374151;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-message {
+            background: #92400e;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .suggestion {
+            background: #111827;
+            border: 1px solid #374151;
+            color: #d1d5db;
+            transition: 0.2s;
+        }
+
+        .suggestion:hover {
+            border-color: #d97706;
+            color: #fbbf24;
+            background: #1f2937;
+        }
+
+        #userMessage {
+            outline: none;
+        }
+
+        #userMessage:focus {
+            border-color: #d97706;
+        }
+
+        .typing-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: #fbbf24;
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: typing 1.2s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+
+</head>
+
+
+<body class="min-h-screen text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-5">
+
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="text-2xl font-bold text-amber-400">
+                ☕ CoffeeScout
+            </a>
+
+            <a href="{{ url_for('auth.dashboard') }}"
+               class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-5 py-2 rounded-lg text-sm transition">
+                ← Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Main Chat Section -->
+    <main class="max-w-5xl mx-auto px-4 py-8">
+
+        <div class="text-center mb-7">
+
+            <div class="text-5xl mb-3">
+                ☕
+            </div>
+
+            <p class="text-amber-500 text-sm font-semibold uppercase tracking-widest">
+                Your Smart Coffee Companion
+            </p>
+
+            <h1 class="text-3xl md:text-4xl font-bold mt-2">
+                CoffeeScout AI Assistant
+            </h1>
+
+            <p class="text-gray-400 mt-3">
+                Discover your perfect coffee spot with personalized AI assistance.
+            </p>
+
+        </div>
+
+
+        <!-- Chat Box -->
+        <section class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl overflow-hidden">
+
+            <!-- Chat Header -->
+            <div class="flex items-center gap-4 p-5 border-b border-gray-800">
+
+                <div class="w-12 h-12 rounded-full bg-amber-900/40 border border-amber-700 flex items-center justify-center text-2xl">
+                    🤖
+                </div>
+
+                <div class="flex-1">
+
+                    <h2 class="font-bold text-white">
+                        CoffeeScout Assistant
+                    </h2>
+
+                    <p class="text-green-400 text-xs mt-1">
+                        ● AI Assistant Online
+                    </p>
+
+                </div>
+
+                <span class="text-xs text-amber-400 bg-amber-900/30 border border-amber-800 px-3 py-2 rounded-full">
+                    Gemini AI
+                </span>
+
+            </div>
+
+
+            <!-- Messages -->
+            <div id="chatMessages" class="p-5 md:p-7 bg-gray-950">
+
+                <div class="flex items-start gap-3 mb-5">
+
+                    <div class="text-xl mt-1">
+                        🤖
+                    </div>
+
+                    <div class="message bot-message">
+                        Hello! Welcome to CoffeeScout. ☕
+
+                        I'm your personal coffee shop discovery assistant.
+
+                        I can help you:
+                        ☕ Discover coffee shops in Pune
+                        📚 Find quiet places for studying
+                        📶 Find shops with Wi-Fi
+                        🔌 Find charging outlets
+                        💰 Explore shops based on your budget
+
+                        What kind of coffee spot are you looking for today?
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Suggested Questions -->
+            <div class="px-5 md:px-7 pb-5 bg-gray-950">
+
+                <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-3">
+                    Try asking
+                </p>
+
+                <div class="flex flex-wrap gap-2">
+
+                    <button type="button"
+                            class="suggestion text-xs px-3 py-2 rounded-full"
+                            data-message="Suggest quiet coffee shops in Pune">
+                        📚 Quiet study spots
+                    </button>
+
+                    <button type="button"
+                            class="suggestion text-xs px-3 py-2 rounded-full"
+                            data-message="Find coffee shops with Wi-Fi and charging outlets">
+                        📶 Wi-Fi and charging
+                    </button>
+
+                    <button type="button"
+                            class="suggestion text-xs px-3 py-2 rounded-full"
+                            data-message="Suggest affordable coffee shops in Pune">
+                        💰 Budget-friendly cafes
+                    </button>
+
+                    <button type="button"
+                            class="suggestion text-xs px-3 py-2 rounded-full"
+                            data-message="Suggest coffee shops with outdoor seating">
+                        🌿 Outdoor seating
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Input Form -->
+            <form id="chatForm"
+                  class="flex gap-3 p-4 md:p-5 bg-gray-900 border-t border-gray-800">
+
+                <input
+                    type="text"
+                    id="userMessage"
+                    placeholder="Ask me anything about coffee shops..."
+                    maxlength="1000"
+                    autocomplete="off"
+                    required
+                    class="flex-1 min-w-0 bg-gray-800 border border-gray-700 text-white px-4 py-3 rounded-xl placeholder-gray-500"
+                >
+
+                <button
+                    type="submit"
+                    id="sendButton"
+                    class="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white px-6 py-3 rounded-xl font-semibold transition">
+
+                    Send ➤
+
+                </button>
+
+            </form>
+
+
+            <div class="text-center text-gray-500 text-xs pb-4 bg-gray-900">
+                CoffeeScout AI • Powered by Gemini
+            </div>
+
+        </section>
+
+
+        <p class="text-center text-gray-500 text-xs mt-5">
+            AI recommendations are based on available CoffeeScout shop information.
+        </p>
+
+    </main>
+
+
+    <!-- Chat JavaScript -->
+    <script>
+
+        const chatForm = document.getElementById("chatForm");
+        const userMessage = document.getElementById("userMessage");
+        const chatMessages = document.getElementById("chatMessages");
+        const sendButton = document.getElementById("sendButton");
+
+        function addMessage(message, sender) {
+
+            const messageDiv = document.createElement("div");
+
+            messageDiv.className =
+                "message " + (sender === "user" ? "user-message" : "bot-message");
+
+            messageDiv.textContent = message;
+
+            chatMessages.appendChild(messageDiv);
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            return messageDiv;
+        }
+
+
+        async function sendMessage(message) {
+
+            if (!message.trim() || sendButton.disabled) {
+                return;
+            }
+
+            addMessage(message, "user");
+
+            userMessage.value = "";
+
+            sendButton.disabled = true;
+            sendButton.textContent = "Thinking...";
+
+            const loadingMessage = addMessage(
+                "CoffeeScout AI is thinking...",
+                "bot"
+            );
+
+            try {
+
+                const response = await fetch("/chat", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Chatbot request failed.");
+                }
+
+                loadingMessage.textContent =
+                    data.reply || "Sorry, I couldn't generate a response.";
+
+            } catch (error) {
+
+                console.error("Chatbot Error:", error);
+
+                loadingMessage.textContent =
+                    "Unable to connect to the chatbot. Please try again.";
+
+            } finally {
+
+                sendButton.disabled = false;
+                sendButton.textContent = "Send ➤";
+
+                userMessage.focus();
+
+            }
+
+        }
+
+
+        chatForm.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            sendMessage(userMessage.value.trim());
+
+        });
+
+
+        // Suggested question buttons
+        document.querySelectorAll(".suggestion").forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const message = this.dataset.message;
+
+                sendMessage(message);
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

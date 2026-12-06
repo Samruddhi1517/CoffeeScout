@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CoffeeScout | Discover Your Perfect Coffee Spot</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #030712;
+        }
+
+        .hero-bg {
+            background:
+                radial-gradient(circle at 15% 30%, rgba(217,119,6,0.16), transparent 35%),
+                radial-gradient(circle at 85% 70%, rgba(180,83,9,0.12), transparent 35%);
+        }
+
+        .coffee-card {
+            transition: all 0.3s ease;
+        }
+
+        .coffee-card:hover {
+            transform: translateY(-8px);
+            border-color: #d97706;
+            box-shadow: 0 15px 35px rgba(217,119,6,0.12);
+        }
+
+        .hero-title {
+            background: linear-gradient(90deg, #fbbf24, #d97706, #fcd34d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .coffee-glow {
+            box-shadow: 0 0 80px rgba(217,119,6,0.18);
+        }
+    </style>
+
+</head>
+
+<body class="text-white">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-gray-950/90 backdrop-blur-xl border-b border-gray-800">
+
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+            <a href="/" class="text-2xl font-extrabold text-amber-400">
+                ☕ CoffeeScout
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-sm text-gray-300">
+                <a href="/" class="hover:text-amber-400 transition">Home</a>
+                <a href="#features" class="hover:text-amber-400 transition">Features</a>
+                <a href="#how-it-works" class="hover:text-amber-400 transition">How It Works</a>
+            </div>
+
+            <div class="flex items-center gap-3">
+
+                <a href="/login"
+                   class="hidden sm:block px-4 py-2 text-gray-300 hover:text-amber-400 transition">
+                    Login
+                </a>
+
+                <a href="/register"
+                   class="bg-amber-600 hover:bg-amber-700 px-5 py-2.5 rounded-xl font-semibold transition shadow-lg shadow-amber-900/20">
+                    Get Started →
+                </a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero-bg relative overflow-hidden min-h-[650px] flex items-center">
+
+        <div class="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-14 items-center">
+
+            <!-- Hero Text -->
+            <div>
+
+                <div class="inline-flex items-center gap-2 bg-amber-900/20 border border-amber-800/50 rounded-full px-4 py-2 mb-7">
+
+                    <span class="text-amber-400">✦</span>
+
+                    <span class="text-amber-300 text-sm font-medium">
+                        Your Personal Coffee Discovery Guide
+                    </span>
+
+                </div>
+
+                <h1 class="text-5xl md:text-7xl font-extrabold leading-tight">
+
+                    Find Your
+
+                    <span class="hero-title">
+                        Perfect
+                        Coffee Spot.
+                    </span>
+
+                </h1>
+
+                <p class="text-gray-400 text-lg leading-relaxed mt-7 max-w-xl">
+
+                    Discover amazing coffee shops around you.
+                    Find quiet study corners, work-friendly spaces
+                    and your next favourite coffee destination.
+
+                </p>
+
+
+                <!-- Hero Buttons -->
+                <div class="flex flex-wrap gap-4 mt-9">
+
+                    <a href="/register"
+                       class="bg-amber-600 hover:bg-amber-700 px-8 py-4 rounded-xl font-bold transition shadow-lg shadow-amber-900/30">
+                        Explore Coffee Shops →
+                    </a>
+
+                    <a href="#features"
+                       class="border border-gray-700 hover:border-amber-500 hover:text-amber-400 px-8 py-4 rounded-xl transition">
+                        Discover Features
+                    </a>
+
+                </div>
+
+
+                <!-- Quick Highlights -->
+                <div class="flex flex-wrap gap-7 mt-12">
+
+                    <div>
+                        <p class="text-2xl font-bold text-amber-400">📍</p>
+                        <p class="text-sm text-gray-400 mt-1">Location Search</p>
+                    </div>
+
+                    <div>
+                        <p class="text-2xl font-bold text-amber-400">🤖</p>
+                        <p class="text-sm text-gray-400 mt-1">AI Assistant</p>
+                    </div>
+
+                    <div>
+                        <p class="text-2xl font-bold text-amber-400">☕</p>
+                        <p class="text-sm text-gray-400 mt-1">Personalized Picks</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Hero Visual -->
+            <div class="relative flex justify-center items-center">
+
+                <div class="absolute w-80 h-80 md:w-[440px] md:h-[440px] bg-amber-600/10 rounded-full blur-3xl"></div>
+
+                <div class="relative w-full max-w-md bg-gray-900/80 border border-gray-700 rounded-3xl p-5 md:p-7 coffee-glow">
+
+                    <div class="flex justify-between items-center mb-6">
+
+                        <div>
+                            <p class="text-gray-400 text-sm">CoffeeScout Discovery</p>
+                            <h3 class="text-xl font-bold mt-1">Your Coffee Journey</h3>
+                        </div>
+
+                        <span class="text-3xl">☕</span>
+
+                    </div>
+
+
+                    <div class="rounded-2xl overflow-hidden relative h-64 flex items-center justify-center"
+                         style="background: linear-gradient(135deg,#451a03,#92400e,#d97706);">
+
+                        <div class="absolute inset-0 opacity-20"
+                             style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 20px 20px;">
+                        </div>
+
+                        <div class="relative text-center">
+
+                            <div class="text-8xl md:text-9xl drop-shadow-2xl">
+                                ☕
+                            </div>
+
+                            <p class="text-amber-100 font-bold text-xl mt-4">
+                                Your Perfect Coffee Spot
+                            </p>
+
+                            <p class="text-amber-200/70 text-sm mt-2">
+                                Discover • Relax • Enjoy
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="grid grid-cols-2 gap-3 mt-5">
+
+                        <div class="bg-gray-800 rounded-xl p-4">
+                            <p class="text-2xl">📶</p>
+                            <p class="font-semibold mt-2">Wi-Fi Ready</p>
+                            <p class="text-xs text-gray-400 mt-1">Work without limits</p>
+                        </div>
+
+                        <div class="bg-gray-800 rounded-xl p-4">
+                            <p class="text-2xl">🤫</p>
+                            <p class="font-semibold mt-2">Quiet Places</p>
+                            <p class="text-xs text-gray-400 mt-1">Focus and study</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="mt-4 bg-amber-900/20 border border-amber-800/50 rounded-xl p-4 flex items-center gap-3">
+
+                        <span class="text-2xl">✨</span>
+
+                        <div>
+                            <p class="font-semibold text-amber-300 text-sm">
+                                Smart Recommendations
+                            </p>
+
+                            <p class="text-xs text-gray-400 mt-1">
+                                Find places matching your preferences.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 bg-gray-900/40">
+
+        <div class="max-w-7xl mx-auto px-6">
+
+            <div class="text-center max-w-2xl mx-auto mb-16">
+
+                <p class="text-amber-400 uppercase tracking-widest text-sm font-semibold">
+                    Explore CoffeeScout
+                </p>
+
+                <h2 class="text-3xl md:text-5xl font-bold mt-4">
+                    Everything You Need for the
+                    <span class="text-amber-400">Perfect Coffee Experience</span>
+                </h2>
+
+                <p class="text-gray-400 mt-5 leading-relaxed">
+                    More than just finding coffee shops.
+                    Discover spaces that match your lifestyle and preferences.
+                </p>
+
+            </div>
+
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+
+                <!-- Feature 1 -->
+                <div class="coffee-card bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+                    <div class="w-14 h-14 bg-amber-900/30 rounded-2xl flex items-center justify-center text-3xl">
+                        📍
+                    </div>
+
+                    <h3 class="text-xl font-bold mt-6 text-amber-400">
+                        Location-Based Search
+                    </h3>
+
+                    <p class="text-gray-400 mt-3 leading-relaxed">
+                        Explore coffee shops by city and location.
+                        View shop locations on an interactive map.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 2 -->
+                <div class="coffee-card bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+                    <div class="w-14 h-14 bg-amber-900/30 rounded-2xl flex items-center justify-center text-3xl">
+                        🔎
+                    </div>
+
+                    <h3 class="text-xl font-bold mt-6 text-amber-400">
+                        Smart Filters
+                    </h3>
+
+                    <p class="text-gray-400 mt-3 leading-relaxed">
+                        Find places based on budget, noise level,
+                        Wi-Fi, charging outlets and seating options.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 3 -->
+                <div class="coffee-card bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+                    <div class="w-14 h-14 bg-amber-900/30 rounded-2xl flex items-center justify-center text-3xl">
+                        🤖
+                    </div>
+
+                    <h3 class="text-xl font-bold mt-6 text-amber-400">
+                        AI Coffee Assistant
+                    </h3>
+
+                    <p class="text-gray-400 mt-3 leading-relaxed">
+                        Ask questions in natural language and get
+                        coffee shop suggestions from our AI chatbot.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 4 -->
+                <div class="coffee-card bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+                    <div class="w-14 h-14 bg-amber-900/30 rounded-2xl flex items-center justify-center text-3xl">
+                        ✨
+                    </div>
+
+                    <h3 class="text-xl font-bold mt-6 text-amber-400">
+                        Personalized Recommendations
+                    </h3>
+
+                    <p class="text-gray-400 mt-3 leading-relaxed">
+                        Receive recommendations based on your
+                        preferred budget, facilities and atmosphere.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 5 -->
+                <div class="coffee-card bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+                    <div class="w-14 h-14 bg-amber-900/30 rounded-2xl flex items-center justify-center text-3xl">
+                        ❤️
+                    </div>
+
+                    <h3 class="text-xl font-bold mt-6 text-amber-400">
+                        Favourites and Reviews
+                    </h3>
+
+                    <p class="text-gray-400 mt-3 leading-relaxed">
+                        Save your favourite coffee shops and share
+                        your experience through ratings and reviews.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 6 -->
+                <div class="coffee-card bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+                    <div class="w-14 h-14 bg-amber-900/30 rounded-2xl flex items-center justify-center text-3xl">
+                        💻
+                    </div>
+
+                    <h3 class="text-xl font-bold mt-6 text-amber-400">
+                        Work-Friendly Spaces
+                    </h3>
+
+                    <p class="text-gray-400 mt-3 leading-relaxed">
+                        Discover suitable places for studying,
+                        working, relaxing and meeting friends.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-24">
+
+        <div class="max-w-7xl mx-auto px-6">
+
+            <div class="text-center mb-16">
+
+                <p class="text-amber-400 uppercase tracking-widest text-sm font-semibold">
+                    Simple and Easy
+                </p>
+
+                <h2 class="text-3xl md:text-5xl font-bold mt-4">
+                    How CoffeeScout Works
+                </h2>
+
+            </div>
+
+
+            <div class="grid md:grid-cols-3 gap-10">
+
+                <div class="text-center">
+
+                    <div class="w-20 h-20 mx-auto bg-amber-900/30 border border-amber-800 rounded-full flex items-center justify-center text-4xl">
+                        🔍
+                    </div>
+
+                    <p class="text-amber-400 font-bold mt-6">STEP 01</p>
+
+                    <h3 class="text-xl font-bold mt-2">Discover</h3>
+
+                    <p class="text-gray-400 mt-3">
+                        Search coffee shops by location and explore available options.
+                    </p>
+
+                </div>
+
+
+                <div class="text-center">
+
+                    <div class="w-20 h-20 mx-auto bg-amber-900/30 border border-amber-800 rounded-full flex items-center justify-center text-4xl">
+                        ⚙️
+                    </div>
+
+                    <p class="text-amber-400 font-bold mt-6">STEP 02</p>
+
+                    <h3 class="text-xl font-bold mt-2">Personalize</h3>
+
+                    <p class="text-gray-400 mt-3">
+                        Select your preferences and let CoffeeScout find suitable places.
+                    </p>
+
+                </div>
+
+
+                <div class="text-center">
+
+                    <div class="w-20 h-20 mx-auto bg-amber-900/30 border border-amber-800 rounded-full flex items-center justify-center text-4xl">
+                        ☕
+                    </div>
+
+                    <p class="text-amber-400 font-bold mt-6">STEP 03</p>
+
+                    <h3 class="text-xl font-bold mt-2">Enjoy</h3>
+
+                    <p class="text-gray-400 mt-3">
+                        Visit your chosen coffee shop and enjoy your perfect experience.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Call To Action -->
+    <section class="px-6 py-20">
+
+        <div class="max-w-6xl mx-auto rounded-3xl overflow-hidden border border-amber-800/50 p-10 md:p-16 text-center"
+             style="background: linear-gradient(135deg,#451a03,#78350f,#422006);">
+
+            <p class="text-amber-300 uppercase tracking-widest text-sm font-semibold">
+                Your Next Favourite Spot Awaits
+            </p>
+
+            <h2 class="text-3xl md:text-5xl font-extrabold mt-5">
+                Ready to Discover Your
+                <span class="text-amber-300">Coffee Paradise?</span>
+            </h2>
+
+            <p class="text-amber-100/70 max-w-2xl mx-auto mt-5">
+                Join CoffeeScout and make every coffee break
+                a little more special.
+            </p>
+
+            <a href="/register"
+               class="inline-block mt-9 bg-white text-amber-900 hover:bg-amber-100 px-9 py-4 rounded-xl font-bold transition shadow-xl">
+                Get Started Today →
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="bg-gray-950 border-t border-gray-800">
+
+        <div class="max-w-7xl mx-auto px-6 py-10">
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-5">
+
+                <div>
+                    <a href="/" class="text-2xl font-extrabold text-amber-400">
+                        ☕ CoffeeScout
+                    </a>
+
+                    <p class="text-gray-500 text-sm mt-2">
+                        Discover your perfect coffee spot.
+                    </p>
+                </div>
+
+                <div class="flex gap-6 text-sm text-gray-400">
+
+                    <a href="/" class="hover:text-amber-400 transition">Home</a>
+
+                    <a href="/login" class="hover:text-amber-400 transition">Login</a>
+
+                    <a href="/register" class="hover:text-amber-400 transition">Register</a>
+
+                </div>
+
+            </div>
+
+            <div class="border-t border-gray-800 mt-8 pt-6 text-center text-gray-600 text-sm">
+                © 2026 CoffeeScout. All rights reserved.
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
