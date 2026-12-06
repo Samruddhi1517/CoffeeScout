@@ -10,5 +10,6 @@ class Config:
     DB_USER = os.getenv("DB_USER", "root")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
     DB_NAME = os.getenv("DB_NAME", "coffeescout")
+    DB_SSL_CA = os.getenv("DB_SSL_CA", "")
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
     GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
