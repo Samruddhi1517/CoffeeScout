@@ -1,5 +1,7 @@
 import os
 import uuid
+import cloudinary
+import cloudinary.uploader
 
 from werkzeug.utils import secure_filename
 from functools import wraps
@@ -20,7 +22,7 @@ ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
 
 
 def save_shop_image(uploaded_file):
-    """Validate and save an uploaded coffee shop image."""
+    """Upload a coffee shop image to Cloudinary when configured."""
 
     if not uploaded_file or not uploaded_file.filename:
         return None
@@ -35,6 +37,37 @@ def save_shop_image(uploaded_file):
     if extension not in ALLOWED_IMAGE_EXTENSIONS:
         raise ValueError("Only JPG, JPEG, PNG and WEBP images are allowed.")
 
+    cloud_name = current_app.config.get("CLOUDINARY_CLOUD_NAME")
+    api_key = current_app.config.get("CLOUDINARY_API_KEY")
+    api_secret = current_app.config.get("CLOUDINARY_API_SECRET")
+
+    # Use Cloudinary when credentials are configured.
+    if cloud_name and api_key and api_secret:
+        try:
+            cloudinary.config(
+                cloud_name=cloud_name,
+                api_key=api_key,
+                api_secret=api_secret,
+                secure=True
+            )
+
+            result = cloudinary.uploader.upload(
+                uploaded_file,
+                folder="coffeescout/shops",
+                resource_type="image"
+            )
+
+            return result["secure_url"]
+
+        except Exception as error:
+            current_app.logger.exception(
+                "Cloudinary image upload failed"
+            )
+            raise ValueError(
+                "Image upload failed. Please try again."
+            ) from error
+
+    # Local fallback for development without Cloudinary credentials.
     upload_folder = os.path.join(
         current_app.static_folder,
         "uploads",

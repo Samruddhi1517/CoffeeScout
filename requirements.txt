@@ -5,3 +5,4 @@ Flask-Bcrypt>=1.0,<2.0
 python-dotenv>=1.0,<2.0
 google-genai>=1.0,<2.0
 gunicorn>=23.0,<28.0
+cloudinary>=1.44,<2.0
